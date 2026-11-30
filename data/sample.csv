@@ -1,0 +1,8 @@
+InvoiceNo,StockCode,Description,Quantity,InvoiceDate,UnitPrice,CustomerID,Country
+1001,A,Tea tin,2,01/12/10 08:26,4.50,101,United Kingdom
+1001,A,Tea tin,2,01/12/10 08:26,4.50,101,United Kingdom
+1002,B,Coffee mug,3,02/12/10 09:00,0.125,102,France
+1003,A,Tea tin,1,03/12/10 10:30,4.50,101,United Kingdom
+C1004,B,Coffee mug,-1,04/12/10 10:30,0.125,102,France
+1005,B,Coffee mug,1,05/12/10 10:30,0.125,,France
+1006,C,Gift box,4,05/12/10 11:30,2.25,103,Germany

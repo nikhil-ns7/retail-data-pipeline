@@ -1,0 +1,216 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "culture": "en-GB",
+    "sourceQueryCulture": "en-GB",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "OutputFolder",
+        "kind": "m",
+        "expression": "\"C:/retail-data-pipeline/output\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "name": "invoice_no",
+            "sourceColumn": "invoice_no",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "stock_code",
+            "sourceColumn": "stock_code",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "description",
+            "sourceColumn": "description",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "quantity",
+            "sourceColumn": "quantity",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sale_date",
+            "sourceColumn": "sale_date",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "unit_price",
+            "sourceColumn": "unit_price",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "sourceColumn": "customer_id",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "country",
+            "sourceColumn": "country",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "revenue",
+            "sourceColumn": "revenue",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month",
+            "sourceColumn": "month",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "formatString": "MMM yyyy"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Gross sales",
+            "expression": "SUM(Sales[revenue])",
+            "formatString": "£#,0.00"
+          },
+          {
+            "name": "Orders",
+            "expression": "DISTINCTCOUNT(Sales[invoice_no])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Units sold",
+            "expression": "SUM(Sales[quantity])",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(OutputFolder & \"/sales_report.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"invoice_no\", type text}, {\"stock_code\", type text}, {\"description\", type text}, {\"quantity\", Int64.Type}, {\"sale_date\", type date}, {\"unit_price\", Currency.Type}, {\"customer_id\", Int64.Type}, {\"country\", type text}, {\"revenue\", Currency.Type}}, \"en-GB\"),",
+                "    Monthly = Table.AddColumn(Typed, \"month\", each Date.StartOfMonth([sale_date]), type date)",
+                "in",
+                "    Monthly"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "sourceColumn": "customer_id",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "recency_days",
+            "sourceColumn": "recency_days",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "frequency",
+            "sourceColumn": "frequency",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "monetary",
+            "sourceColumn": "monetary",
+            "dataType": "decimal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "r_score",
+            "sourceColumn": "r_score",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "f_score",
+            "sourceColumn": "f_score",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "m_score",
+            "sourceColumn": "m_score",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "segment",
+            "sourceColumn": "segment",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Customer count",
+            "expression": "COUNTROWS(Customers)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "High value at risk",
+            "expression": "CALCULATE([Customer count], Customers[segment] = \"High value at risk\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Gross sales by segment",
+            "expression": "SUM(Customers[monetary])",
+            "formatString": "£#,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(OutputFolder & \"/customer_rfm.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"customer_id\", Int64.Type}, {\"recency_days\", Int64.Type}, {\"frequency\", Int64.Type}, {\"monetary\", Currency.Type}, {\"r_score\", Int64.Type}, {\"f_score\", Int64.Type}, {\"m_score\", Int64.Type}, {\"segment\", type text}}, \"en-GB\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"OutputFolder\",\"Sales\",\"Customers\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}
